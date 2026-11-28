@@ -291,6 +291,27 @@ main>.bar{border-radius:20px;top:12px}
  .tabs{background:light-dark(rgba(255,253,246,.55),rgba(30,22,19,.55));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 20px 40px -14px rgba(40,20,10,.5)}
  .tgroup{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:light-dark(rgba(251,250,243,.96),rgba(33,26,23,.96))}}
+/* ===== v15 viewer's-eye panel under every shot ===== */
+.card .img{position:relative}
+.fx{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 2px var(--c2),0 0 18px 4px rgba(0,0,0,.35);background:rgba(132,58,33,.25)}
+.fx::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+.eye{border-top:1px solid #e2d9c1;padding-top:7px;display:flex;flex-direction:column;gap:5px}
+.eye .eh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--c2)}
+.eye .eh b{font-size:12px}
+.eic{display:inline-block;width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'><path d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/><circle cx='12' cy='12' r='3' fill='black'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'><path d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/><circle cx='12' cy='12' r='3' fill='black'/></svg>") center/contain no-repeat}
+.eye .es{margin-inline-start:auto;font-size:20px;font-weight:700;line-height:1;color:var(--c2)}.eye .es small{font-size:11px;color:#8a7f6c;font-weight:500}
+.eye.lo .es{color:#8a7f6c}
+.ebars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ebars small{display:block;font-size:10px;color:#6e665a;line-height:1.3;white-space:nowrap}
+.ebars span{display:block;height:4px;border-radius:4px;background:#e6dec7;overflow:hidden;margin-top:2px}.ebars i{display:block;height:100%;background:var(--c2);border-radius:4px}
+.eye .ey{margin:0;font-size:12.5px;line-height:1.55;color:#2c2721;outline:0}
+.eye .etip{margin:0;font-size:12px;line-height:1.5;color:#5a5247}.eye .etip b{color:var(--c2)}.eye .etip span{outline:0}
+.g2 .eye .ey{font-size:14px}.g2 .eye .etip{font-size:13px}
+.g6 .ebars{display:none}.g6 .fx{width:22px;height:22px;margin:-11px 0 0 -11px}.g6 .fx::after{inset:6px}
+.card.mc .eye{background:#efe8d4;border:0;border-radius:12px;padding:10px 12px;margin-top:2px}
+.card.mc .ebars small{font-size:11px}.card.mc .eye .ey{font-size:14px}.card.mc .eye .etip{font-size:13px}
+.eye.none{border:0;padding:0;background:none!important}
+.eyego{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fffdf6!important;color:var(--c2)!important;border:1.5px dashed rgba(132,58,33,.45)!important;box-shadow:none!important;font-size:14px}
 </style>
 </head>
 <body>
@@ -474,7 +495,7 @@ shots=SAMPLES.slice();
 function applyBrand(){
   const r=document.documentElement.style;
   r.setProperty('--c1',brand.c1);r.setProperty('--c2',brand.c2);r.setProperty('--f',`'${brand.font}'`);r.setProperty('--paper',brand.paper||'#f6f4e8');
-  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v14</p></div>`;
+  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v15</p></div>`;
   save('ss_brand2',brand);
 }
 function seg(el,items,cur,fn){
@@ -509,13 +530,25 @@ function pageHTML(list,pi,total){
   return `<div class="page"><div class="ph"><div class="who">${custom?`<img src="${esc(brand.logo)}" alt=""><div><b>${esc(brand.name)}</b><small>${esc(brand.tag)}</small></div>`:`<img class="ic" src="${ICON}" alt=""><img class="wm" src="${WORD}" alt="ضياء Diyaa">`}</div>
   <div class="proj"><b>${esc(proj.title||'Diyaa Frames')}</b><small>${sub}</small></div></div>
   <div class="grid ${g}" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${list.map(({s,n})=>`<div class="card">
-    <div class="img" style="${imgSt};background-image:url('${esc(s.src)}')${s.qr?';background-size:contain;background-color:#fff':''}"></div>
+    <div class="img" style="${imgSt};background-image:url('${esc(s.src)}')${s.qr?';background-size:contain;background-color:#fff':''}">${focusHTML(s)}</div>
     <div class="meta"><span class="no">${String(n).padStart(2,'0')}</span>${s.score?`<span class="no sco">${esc(s.score)}/10</span>`:''}<div class="tt" contenteditable="true" data-id="${s.id}" data-k="title" data-ph="عنوان اللقطة">${esc(s.title)}</div><span class="ors">${[['v','بالطول'],['h','بالعرض']].map(([k,l])=>`<span class="or ${k} ${fmtOf(s)[k]?'on':''}" role="button" tabindex="0" aria-pressed="${fmtOf(s)[k]}" data-or="${s.id}" data-k="${k}"><i></i>${l}</span>`).join('')}</span></div>
-    <p class="dd" contenteditable="true" data-id="${s.id}" data-k="details" data-ph="اكتب تفاصيل اللقطة أو اضغط «اكتب التفاصيل بالذكاء»">${esc(s.details)}</p></div>`).join('')}</div>
+    <p class="dd" contenteditable="true" data-id="${s.id}" data-k="details" data-ph="اكتب تفاصيل اللقطة أو اضغط «اكتب التفاصيل بالذكاء»">${esc(s.details)}</p>${eyeHTML(s,false)}</div>`).join('')}</div>
   <div class="pf"><span>${esc(brand.name)}${brand.tag?' · '+esc(brand.tag):''}</span><span>${pi+1} / ${total}</span></div></div>`;
 }
 let scale=1;
-const eyeOf=s=>{const m=String(s.details||'').match(/(?:عين المشاهد|Viewer's eye):\s*(.+)$/m);return m?m[1].trim():''};
+const eyeOf=s=>{if(s.eye)return s.eye;const m=String(s.details||'').match(/(?:عين المشاهد|Viewer's eye):\s*(.+)$/m);return m?m[1].trim():''};
+function splitEye(s){if(s.eye!==undefined||!s.details)return s;const L=String(s.details).split('\n');const keep=[];for(const l of L){let m;if(m=l.match(/^(?:عين المشاهد|Viewer's eye):\s*(.*)$/))s.eye=m[1].trim();else if(m=l.match(/^(?:اقتراح|Tip):\s*(.*)$/))s.tip=m[1].trim();else keep.push(l)}s.details=keep.join('\n').trim();if(s.eye===undefined)s.eye='';return s}
+const SUBL=[['hook','أول نظرة'],['comp','التكوين'],['light','الضوء'],['feel','الإحساس']];
+const focusHTML=s=>s.focus&&s.focus.x>=0?`<i class="fx" style="left:${Math.min(96,Math.max(4,+s.focus.x))}%;top:${Math.min(94,Math.max(6,+s.focus.y))}%"></i>`:'';
+function eyeHTML(s,card){
+  if(s.qr||s.sample)return '';
+  if(!s.score&&!s.eye)return card?`<div class="eye none"><button class="btn eyego" type="button" data-redo="${s.id}"><i class="eic"></i>حلّل قوة اللقطة بعين المشاهد</button></div>`:'';
+  const sub=s.sub||{};const has=SUBL.some(([k])=>sub[k]);
+  return `<div class="eye ${s.score&&s.score<=5?'lo':''}"><div class="eh"><i class="eic"></i><b>عين المشاهد</b>${s.score?`<span class="es">${esc(s.score)}<small>/10</small></span>`:''}</div>
+  ${has?`<div class="ebars">${SUBL.map(([k,l])=>`<div><small>${l}</small><span><i style="width:${(+sub[k]||0)*10}%"></i></span></div>`).join('')}</div>`:''}
+  ${s.eye?`<p class="ey" contenteditable="true" data-id="${s.id}" data-k="eye">${esc(s.eye)}</p>`:''}
+  ${s.tip?`<p class="etip"><b>اقتراح:</b> <span contenteditable="true" data-id="${s.id}" data-k="tip">${esc(s.tip)}</span></p>`:''}</div>`;
+}
 const firstLine=s=>String(s.details||'').split('\n')[0];
 function reportPages(startIdx,total){
   const sc=shots.map((s,i)=>({s,n:i+1})).filter(x=>x.s.score>0&&!x.s.sample);if(!sc.length)return[];
@@ -550,11 +583,11 @@ function allPages(){
   return out;
 }
 function cardsHTML(){
-  return `<div class="mcards">${shots.map((s,i)=>`<div class="card mc"><div class="img" style="aspect-ratio:${s.orient==='v'?'4/5':'16/9'};background-image:url('${esc(s.src)}')${s.qr?';background-size:contain;background-color:#fff':''}"></div>
+  return `<div class="mcards">${shots.map((s,i)=>`<div class="card mc"><div class="img" style="aspect-ratio:${s.orient==='v'?'4/5':'16/9'};background-image:url('${esc(s.src)}')${s.qr?';background-size:contain;background-color:#fff':''}">${focusHTML(s)}</div>
     <div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span>${s.score?`<span class="no sco">${esc(s.score)}/10</span>`:''}${s.cover?'<span class="no">غلاف</span>':''}<div class="tt" contenteditable="true" data-id="${s.id}" data-k="title" data-ph="عنوان اللقطة">${esc(s.title)}</div></div>
     <span class="ors" style="margin:0">${[['v','بالطول'],['h','بالعرض']].map(([k,l])=>`<span class="or ${k} ${fmtOf(s)[k]?'on':''}" role="button" tabindex="0" aria-pressed="${fmtOf(s)[k]}" data-or="${s.id}" data-k="${k}"><i></i>${l}</span>`).join('')}</span>
-    <p class="dd" contenteditable="true" data-id="${s.id}" data-k="details" data-ph="اكتب تفاصيل اللقطة أو اضغط «اكتب التفاصيل بالذكاء»">${esc(s.details)}</p>
-    ${s.sample||s.qr?'':`<button class="btn mredo" type="button" data-redo="${s.id}">↻ حلّل من جديد</button>`}</div>`).join('')}</div>`;
+    <p class="dd" contenteditable="true" data-id="${s.id}" data-k="details" data-ph="اكتب تفاصيل اللقطة أو اضغط «اكتب التفاصيل بالذكاء»">${esc(s.details)}</p>${eyeHTML(s,true)}
+    ${s.sample||s.qr||(!s.score&&!s.eye)?'':`<button class="btn mredo" type="button" data-redo="${s.id}">↻ حلّل من جديد</button>`}</div>`).join('')}</div>`;
 }
 function renderPages(){
   renderStrip();queueSave();
@@ -633,7 +666,9 @@ async function describe(s,force){
   const prompt=`You are a demanding cinematographer and social-media editor. Look at this frame and judge it strictly through the eye of a viewer scrolling on a phone.
 Consider: where the eye lands first and how it travels; whether there is one clear subject; light and contrast leading the eye; depth and layers; colour harmony; a human or emotional element; how it reads at small size; whether it would stop the scroll in the first half-second.
 Be honest and strict: most shots score 5-7, 9-10 is rare.
-Reply with JSON only: {"title":"...","details":"...","eye":"...","tip":"...","score":<1-10>}
+Reply with JSON only: {"title":"...","details":"...","eye":"...","tip":"...","score":<1-10>,"sub":{"hook":<1-10>,"comp":<1-10>,"light":<1-10>,"feel":<1-10>},"focus":{"x":<0-100>,"y":<0-100>}}
+- sub: strict sub-scores. hook = does it stop the scroll in the first half-second; comp = composition and clarity of subject; light = light, contrast and colour; feel = emotion / human connection.
+- focus: the point where a viewer's eye lands first, as percent of image width from the LEFT edge (x) and height from the TOP (y).
 - title: shot size + angle (and movement if implied), max 6 words. Example: ${ar?'"لقطة متوسطة – زاوية منخفضة"':'"Medium shot – low angle"'}
 - details: one or two short sentences, max 26 words: what is in frame, light, colour and mood. No names of real people.
 - eye: one short sentence, max 20 words: where the viewer's eye goes first and the single biggest strength or weakness.
@@ -643,7 +678,9 @@ Write title, details, eye and tip in ${ar?'Arabic (simple, clear Modern Standard
     const r=await ai(prompt,{images:[s.blob],modelTier:'default',cache:false});
     const m=(r.text||'').match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
     const eye=String(j.eye||'').trim();const sc=Math.round(+j.score);
-    s.title=String(j.title||'').trim();const tip=String(j.tip||'').trim();s.details=String(j.details||'').trim()+(eye?'\n'+(ar?'عين المشاهد: ':'Viewer\'s eye: ')+eye:'')+(tip?'\n'+(ar?'اقتراح: ':'Tip: ')+tip:'');s.score=sc>=1&&sc<=10?sc:0;
+    s.title=String(j.title||'').trim();s.tip=String(j.tip||'').trim();s.details=String(j.details||'').trim();s.eye=eye;s.score=sc>=1&&sc<=10?sc:0;
+    const cl=v=>{v=Math.round(+v);return v>=1&&v<=10?v:0};const sb=j.sub||{};s.sub={hook:cl(sb.hook),comp:cl(sb.comp),light:cl(sb.light),feel:cl(sb.feel)};
+    const f=j.focus||{};s.focus=(+f.x>=0&&+f.x<=100&&+f.y>=0&&+f.y<=100)?{x:+f.x,y:+f.y}:null;
   }catch(e){
     s.busy=false;renderStrip();
     if(e&&e.code==='not_granted'){status('ما انعطى إذن للكتابة بالذكاء.');return false}
@@ -999,7 +1036,7 @@ $('#pSave').onclick=async()=>{if(!pcards.length||!ptpl)return;if(!window.jspdf){
 let dbP=null,saveT=null,restoring=true;
 function idb(){if(!dbP)dbP=new Promise((res,rej)=>{try{const r=indexedDB.open('diyaa-frames',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbP}
 async function kv(op,key,val){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv',op==='get'?'readonly':'readwrite'),st=t.objectStore('kv');const r=op==='get'?st.get(key):op==='del'?st.delete(key):st.put(val,key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function queueSave(){if(restoring)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{const list=shots.filter(s=>!s.sample).map(({id,src,blob,title,details,orient,fmt,score,qr,name,cover})=>({id,src,blob,title,details,orient,fmt,score,qr,name,cover}));await kv('put','board',list)}catch(e){}},700)}
+function queueSave(){if(restoring)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{const list=shots.filter(s=>!s.sample).map(({id,src,blob,title,details,orient,fmt,score,qr,name,cover,eye,tip,sub,focus})=>({id,src,blob,title,details,orient,fmt,score,qr,name,cover,eye,tip,sub,focus}));await kv('put','board',list)}catch(e){}},700)}
 $('#pages').addEventListener('input',queueSave);$('#pages').addEventListener('click',queueSave);
 $('#newBoard').onclick=()=>{const b=$('#newBoard');
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟ اضغط كمان مرة لتمسح اللوح';setTimeout(()=>{b.dataset.armed='';b.textContent='ابدأ لوح جديد'},4000);return}
@@ -1035,7 +1072,7 @@ $('#tabs').addEventListener('click',()=>{if(innerWidth<860)scrollTo({top:0,behav
 $('#sScore').onclick=()=>{if(!shots.some(s=>s.score)){status('ما في تقييمات لسا. اضغط «اكتب التفاصيل بالذكاء» أول.');return}shots.sort((a,b)=>(b.score||0)-(a.score||0));renderSorter()};
 
 applyBrand();renderControls();renderPages();setTab(tab);
-(async()=>{try{const saved=await kv('get','board');if(Array.isArray(saved)&&saved.length){shots=saved.map(s=>({...s,id:s.id||uid()}));restoring=false;renderPages();status(`رجّعتلك لوحك من آخر مرة: ${saved.length} لقطة.`)}}catch(e){}restoring=false})();
+(async()=>{try{const saved=await kv('get','board');if(Array.isArray(saved)&&saved.length){shots=saved.map(s=>splitEye({...s,id:s.id||uid()}));restoring=false;renderPages();status(`رجّعتلك لوحك من آخر مرة: ${saved.length} لقطة.`)}}catch(e){}restoring=false})();
 status('هذول أمثلة. ارفع سكريناتك لتبلّش.');
 
 /* standalone mode: no Claude host → Anthropic API with the user's own key, normal downloads */
