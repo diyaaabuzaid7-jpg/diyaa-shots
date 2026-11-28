@@ -243,7 +243,7 @@ shots=SAMPLES.slice();
 function applyBrand(){
   const r=document.documentElement.style;
   r.setProperty('--c1',brand.c1);r.setProperty('--c2',brand.c2);r.setProperty('--f',`'${brand.font}'`);r.setProperty('--paper',brand.paper||'#f6f4e8');
-  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>لوح اللقطات</h1><p class="sub">${esc(brand.name)} · v4</p></div>`;
+  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>لوح اللقطات</h1><p class="sub">${esc(brand.name)} · v5</p></div>`;
   save('ss_brand2',brand);
 }
 function seg(el,items,cur,fn){
@@ -443,9 +443,18 @@ async function extractShots(file){
   v.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);
   const u=URL.createObjectURL(file);v.src=u;
   try{
-    await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('video')),20000);v.onloadeddata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej(new Error('video'))}});
+    /* iPhone browsers often fire only loadedmetadata until the video is played, so accept any of the ready events */
+    await new Promise((res,rej)=>{let done=false;const ok=()=>{if(done)return;done=true;clearTimeout(to);res()};
+      const to=setTimeout(()=>{done=true;rej(new Error(v.error?'format':'load'))},30000);
+      ['loadedmetadata','loadeddata','canplay'].forEach(e=>v.addEventListener(e,ok));
+      v.addEventListener('error',()=>{if(done)return;done=true;clearTimeout(to);rej(new Error(v.error&&v.error.code===4?'format':'load'))});
+      try{v.load()}catch(e){}});
     try{await v.play();v.pause()}catch(e){}
-    const dur=v.duration||0;if(!dur||!isFinite(dur))throw new Error('video');
+    if(v.readyState<2)await seek(v,.05);
+    let dur=v.duration;
+    if(!isFinite(dur)){v.currentTime=1e9;await seek(v,1e9);dur=v.duration;await seek(v,0)}
+    if(!dur||!isFinite(dur))throw new Error('load');
+    if(!v.videoWidth)throw new Error('format');
     const TW=48,TH=27,tiny=document.createElement('canvas');tiny.width=TW;tiny.height=TH;const tx=tiny.getContext('2d',{willReadFrequently:true});
     const gray=()=>{tx.drawImage(v,0,0,TW,TH);const d=tx.getImageData(0,0,TW,TH).data,g=new Float32Array(TW*TH);let m=0;for(let i=0,j=0;i<d.length;i+=4,j++){g[j]=(d[i]+d[i+1]+d[i+2])/3;m+=g[j]}return{g,m:m/g.length}};
     const mad=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
@@ -519,7 +528,7 @@ async function runReel(file){
         renderFrames(`${frames.length} لقطة · مرتبين من الأقوى · المختارين أعلى ${Math.min(pickN,frames.length)} · التقييم توقّع، مش ضمان مشاهدات`);}
       catch(e){renderFrames(`${frames.length} لقطة بالترتيب. ${aiErr(e)}`)}
     }else renderFrames(`${frames.length} لقطة بترتيب الفيديو · اضغط على اللقطات اللي بدك إياها`);
-  }catch(e){prog(e&&e.message==='video'?'المتصفح ما قدر يقرأ هالفيديو. جرّب MP4.':'صار خطأ بقراءة الفيديو، جرّب كمان مرة.')}
+  }catch(e){prog(e&&e.message==='format'?'صيغة هالفيديو مش مدعومة بهالمتصفح. جرّب تحفظه MP4 أو تفتح الموقع من Safari.':e&&e.message==='load'?'الفيديو ما حمّل. سكّر الصفحة وافتحها من جديد وجرّب كمان مرة.':'صار خطأ بقراءة الفيديو، جرّب كمان مرة.')}
   finally{busyReel=false}
 }
 function renderFrames(note){
