@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#f6f4e8">
+<title>رتّب ملف PDF · ضياء</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet utility in the Diyaa identity; the shots are the picture
+   IDEA: a contact sheet on a light table you shuffle by hand
+   PICTURE: the full grid of shots cut out of the PDF, draggable
+   COLOUR and TYPE: cream paper, ink, brick-red accent; IBM Plex Sans Arabic for UI
+   LAYOUT: slim top bar with the steps, grid fills the screen, sticky action bar at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#e9e5d6,#15100e);--rail:light-dark(#f6f4e8,#211a17);--ink:light-dark(#141210,#efeadb);--mute:light-dark(#6e665a,#a89d8c);--line:light-dark(#d8d1bc,#3b302a);--c2:#843a21}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+button{font:inherit;color:inherit}
+header{background:var(--rail);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:36px;height:40px;object-fit:contain}
+header h1{font-size:20px;margin:0;line-height:1.15}
+header p{margin:0;color:var(--mute);font-size:13px}
+header a{margin-inline-start:auto;color:var(--c2);font-size:14px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fffdf6,#2a211d);padding:0 14px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--c2);border-color:var(--c2);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.drop:focus-visible,.sc:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px)}
+.drop{border:1.5px dashed var(--line);border-radius:16px;padding:34px 16px;text-align:center;cursor:pointer;background:light-dark(#fffdf6,#2a211d)}
+.drop.over,.drop:hover{border-color:var(--c2)}
+.drop b{display:block;font-size:18px}
+.drop span{color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:13px;margin:10px 0}
+.status{min-height:22px;font-size:14px;color:var(--mute);margin:10px 0}
+.prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--c2);width:0;transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+.sc{position:relative;aspect-ratio:var(--ar,9/16);background:#000 center/cover;border-radius:8px;border:3px solid transparent;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sc b{position:absolute;top:4px;inset-inline-start:4px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:500;padding:0 7px;border-radius:10px;white-space:nowrap}
+.sc.sel{border-color:var(--c2);transform:scale(.95)}
+.pgsep{grid-column:1/-1;font-size:12px;color:var(--mute);border-top:1px dashed var(--line);padding-top:4px;margin-top:2px}
+.sortable-ghost{opacity:.3}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--rail);border-top:1px solid var(--line);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+.bar .btn{flex:1 1 auto}
+.bar[hidden]{display:none}
+#host{position:fixed;left:-99999px;top:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img src="apple-touch-icon.png" alt="">
+  <div><h1>رتّب ملف PDF</h1><p>ضياء · ارفع ملف اللقطات، رتّبه، ونزّله من جديد</p></div>
+  <a href="./">← لوح اللقطات</a>
+</header>
+<div class="wrap">
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="ارفع ملف PDF">
+    <b>ارفع ملف PDF</b>
+    <span>الملف اللي طلّعته من لوح اللقطات · بتقدر ترفع كذا ملف وبينضافوا ورا بعض</span>
+    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="prog" id="prog" hidden><i></i></div>
+  <p class="note" id="help" hidden>اسحب أي لقطة لمكانها. أو اضغط على لقطة، وبعدين اضغط على المكان اللي بدك تحطها فيه. النص والوصف تحت كل لقطة بينتقل معها، والأرقام بتتعدّل لحالها.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="bar" id="bar" hidden>
+  <button class="btn" id="bFirst" type="button" disabled>للأول</button>
+  <button class="btn" id="bLast" type="button" disabled>للآخر</button>
+  <button class="btn" id="bDel" type="button" disabled>احذف</button>
+  <button class="btn pri" id="bSave" type="button">نزّل PDF الجديد</button>
+</div>
+<div id="host"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cards=[],tpl=null,selId=null,sortable=null,uidN=0,fileName='shots';
+const status=(t,p)=>{$('#status').textContent=t;const pr=$('#prog');pr.hidden=p==null;if(p!=null)pr.firstElementChild.style.width=Math.round(p*100)+'%'};
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+
+/* 1) get page images: PDFs from the board embed one JPEG per page, so lift them out directly */
+function jpegsFromPdf(buf){
+  const u8=new Uint8Array(buf),s=new TextDecoder('latin1').decode(u8),out=[];
+  const re=/\/DCTDecode[\s\S]{0,400}?stream\r?\n/g;let m;
+  while((m=re.exec(s))){const start=m.index+m[0].length;const end=s.indexOf('endstream',start);if(end<0)break;
+    let e=end;while(e>start&&!(u8[e-2]===0xFF&&u8[e-1]===0xD9))e--;if(e>start+100)out.push(new Blob([u8.slice(start,e)],{type:'image/jpeg'}));re.lastIndex=end}
+  return out;
+}
+async function pdfjsPages(buf){
+  if(!window.pdfjsLib){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise,out=[];
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const vp0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:1588/vp0.width});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(await toBlob(c,.92))}
+  return out;
+}
+
+/* 2) find the grid on a page: header rule, footer rule, column runs, card tops */
+function analyse(c){
+  const W=c.width,H=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
+  const bg=[d[(6*W+6)*4],d[(6*W+6)*4+1],d[(6*W+6)*4+2]];
+  const nb=new Uint8Array(W*H);for(let i=0,j=0;i<d.length;i+=4,j++)nb[j]=Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>40?1:0;
+  const rowR=y=>{let s=0;for(let x=0;x<W;x++)s+=nb[y*W+x];return s/W};
+  let hr=-1;for(let y=0;y<H/4;y++)if(rowR(y)>.6){hr=y;break}
+  let fr=-1;for(let y=H-1;y>H/2;y--)if(rowR(y)>.5){fr=y;break}
+  if(hr<0||fr<0)return null;
+  const y0=hr+10,y1=fr-4,colAny=new Uint8Array(W);
+  for(let y=y0;y<y1;y++)for(let x=0;x<W;x++)if(nb[y*W+x])colAny[x]=1;
+  const cols=[];for(let x=0;x<W;){if(colAny[x]){const s=x;while(x<W&&colAny[x])x++;if(x-s>40)cols.push([s,x])}else x++}
+  const tops=[];
+  for(const [a,b] of cols){const t=[];let y=y0,gap=0,inRun=false;
+    for(;y<y1;y++){let any=0;for(let x=a;x<b;x++)if(nb[y*W+x]){any=1;break}
+      if(any){if(!inRun&&gap>=30){t.push(y)}if(!inRun&&!t.length)t.push(y);inRun=true;gap=0}else{gap++;if(gap>=30)inRun=false}}
+    tops.push(t)}
+  return{W,H,bg,hr,fr,cols,tops,nb};
+}
+
+/* 3) cut every card out (image + its title/notes), in right-to-left reading order */
+async function ingest(blobs,label){
+  for(let p=0;p<blobs.length;p++){
+    status(`عم يقرأ «${label}» · صفحة ${p+1} من ${blobs.length}…`,(p+1)/blobs.length);
+    const url=URL.createObjectURL(blobs[p]);const img=await loadImg(url);URL.revokeObjectURL(url);
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
+    const a=analyse(c);if(!a||!a.cols.length)continue;
+    if(!tpl){
+      const rows=Math.max(...a.tops.map(t=>t.length));const ref=a.tops.find(t=>t.length===rows);
+      const pitch=rows>1?ref[1]-ref[0]:a.fr-ref[0];
+      const cellH=Math.min(rows>1?pitch-36:1e9,a.fr-6-ref[rows-1]);
+      tpl={c,W:a.W,H:a.H,bg:a.bg,hr:a.hr,fr:a.fr,cols:a.cols.slice().sort((x,y)=>y[0]-x[0]),rowTops:ref,cellH,per:a.cols.length*rows};
+      tpl.ar=(a.cols[0][1]-a.cols[0][0])/cellH;
+    }
+    const colsRTL=a.cols.slice().sort((x,y)=>y[0]-x[0]);
+    const nRows=Math.max(...a.tops.map(t=>t.length));
+    for(let r=0;r<nRows;r++)for(const [x0,x1] of colsRTL){
+      const ci=a.cols.findIndex(k=>k[0]===x0);const top=a.tops[ci][r];if(top==null)continue;
+      const w=x1-x0,h=Math.min(tpl.cellH,a.fr-6-top);
+      const cut=document.createElement('canvas');cut.width=w+16;cut.height=tpl.cellH+8;const cx=cut.getContext('2d');
+      cx.fillStyle=`rgb(${a.bg})`;cx.fillRect(0,0,cut.width,cut.height);cx.drawImage(c,x0-8,top-4,w+16,h+8,0,0,w+16,h+8);
+      /* image height inside the card = first cream row after the top */
+      let ib=top;for(let y=top;y<top+h;y++){let s=0;for(let x=x0;x<x1;x++)s+=a.nb[y*a.W+x];if(s/w<.02){ib=y;break}}
+      const tk=Math.min(1,260/Math.max(w,ib-top||w));const th=document.createElement('canvas');th.width=Math.max(1,Math.round(w*tk));th.height=Math.max(1,Math.round((ib-top||w)*tk));
+      th.getContext('2d').drawImage(c,x0,top,w,ib-top||w,0,0,th.width,th.height);
+      cards.push({id:'k'+(++uidN),cut,thumb:th.toDataURL('image/jpeg',.8),imgH:ib-top+4});
+    }
+  }
+}
+
+/* 4) renumber the red badge on a card (the accent blob at the start of the line under the image) */
+function renumber(cut,imgH,n,bg){
+  const x=cut.getContext('2d',{willReadFrequently:true}),W=cut.width,H=cut.height;
+  const y0=Math.min(H-1,imgH+4),y1=Math.min(H,imgH+90);if(y1<=y0)return;
+  const d=x.getImageData(0,0,W,H).data;let bx0=W,by0=H,bx1=-1,by1=-1,acc=[0,0,0],k=0;
+  for(let y=y0;y<y1;y++)for(let xx=Math.floor(W*.72);xx<W;xx++){const i=(y*W+xx)*4,r=d[i],g=d[i+1],b=d[i+2];
+    if(r>90&&r<190&&g<110&&b<90&&r-g>45){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(y<by0)by0=y;if(y>by1)by1=y;acc[0]+=r;acc[1]+=g;acc[2]+=b;k++}}
+  if(k<40||bx1-bx0<14||by1-by0<10)return;
+  const col=`rgb(${Math.round(acc[0]/k)},${Math.round(acc[1]/k)},${Math.round(acc[2]/k)})`;
+  x.fillStyle=col;x.fillRect(bx0-1,by0-1,bx1-bx0+3,by1-by0+3);
+  x.fillStyle='#fff';x.font=`700 ${Math.round((by1-by0)*.72)}px 'Noto Naskh Arabic','IBM Plex Sans Arabic',sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  x.fillText(String(n).padStart(2,'0'),(bx0+bx1)/2,(by0+by1)/2+1);
+}
+
+/* 5) rebuild the pages from the first page's header and footer */
+async function buildPdf(){
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+  const per=tpl.per,total=Math.ceil(cards.length/per),bgc=`rgb(${tpl.bg})`;
+  const left=Math.min(...tpl.cols.map(k=>k[0])),right=Math.max(...tpl.cols.map(k=>k[1]));
+  await document.fonts.ready;
+  for(let p=0;p<total;p++){
+    status(`عم يجهّز الصفحة ${p+1} من ${total}…`,(p+1)/total);
+    const c=document.createElement('canvas');c.width=tpl.W;c.height=tpl.H;const x=c.getContext('2d');x.drawImage(tpl.c,0,0);
+    x.fillStyle=bgc;x.fillRect(left-14,tpl.hr+10,right-left+28,tpl.fr-tpl.hr-14);
+    /* footer: wipe the old "page / total" on the left half and write the new one */
+    x.fillRect(0,tpl.fr+3,tpl.W/2,tpl.H-tpl.fr-3);
+    x.fillStyle='#843a21';x.font=`700 22px 'IBM Plex Sans Arabic',sans-serif`;x.textAlign='left';x.textBaseline='top';x.fillText(`${p+1} / ${total}`,left,tpl.fr+20);
+    const slot=cards.slice(p*per,p*per+per);const nCols=tpl.cols.length;
+    slot.forEach((k,i)=>{const r=Math.floor(i/nCols),col=tpl.cols[i%nCols];const cc=document.createElement('canvas');cc.width=k.cut.width;cc.height=k.cut.height;
+      cc.getContext('2d').drawImage(k.cut,0,0);renumber(cc,k.imgH,p*per+i+1,tpl.bg);x.drawImage(cc,col[0]-8,tpl.rowTops[r]-4)});
+    if(p)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
+  }
+  return pdf.output('blob');
+}
+
+/* UI */
+function render(){
+  const g=$('#grid');g.style.setProperty('--ar',String(tpl?Math.max(.4,Math.min(1.8,cards[0]?(cards[0].cut.width/cards[0].imgH):.56)):.56));
+  const per=tpl?tpl.per:6;
+  g.innerHTML=cards.map((k,i)=>`<div class="sc ${k.id===selId?'sel':''}" data-id="${k.id}" tabindex="0" style="background-image:url('${esc(k.thumb)}')"><b>${i+1} · ص${Math.floor(i/per)+1}</b></div>`).join('');
+  ['#bFirst','#bLast','#bDel'].forEach(s=>$(s).disabled=!selId);
+  $('#bar').hidden=!cards.length;$('#help').hidden=!cards.length;
+  if(cards.length&&!sortable&&window.Sortable)sortable=Sortable.create(g,{animation:150,delay:180,delayOnTouchOnly:true,touchStartThreshold:6,forceFallback:true,fallbackTolerance:4,
+    onEnd:e=>{if(e.oldIndex===e.newIndex)return;const [m]=cards.splice(e.oldIndex,1);cards.splice(e.newIndex,0,m);selId=null;render()}});
+}
+const moveTo=(id,to)=>{const f=cards.findIndex(k=>k.id===id);if(f<0)return;const [m]=cards.splice(f,1);cards.splice(Math.max(0,Math.min(to,cards.length)),0,m)};
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.sc');if(!c)return;const id=c.dataset.id;
+  if(!selId)selId=id;else if(selId===id)selId=null;else{moveTo(selId,cards.findIndex(k=>k.id===id));selId=null}render()});
+$('#grid').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.closest('.sc')?.click()}});
+$('#bFirst').onclick=()=>{moveTo(selId,0);selId=null;render()};
+$('#bLast').onclick=()=>{moveTo(selId,cards.length);selId=null;render()};
+$('#bDel').onclick=()=>{cards=cards.filter(k=>k.id!==selId);selId=null;render();status(`ضل ${cards.length} لقطة.`)};
+
+async function addFiles(list){
+  const files=[...list].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));if(!files.length){status('اختار ملف PDF.');return}
+  try{
+    for(const f of files){
+      if(!cards.length)fileName=f.name.replace(/\.pdf$/i,'');
+      status(`عم يفتح «${f.name}»…`,0);const buf=await f.arrayBuffer();
+      let pages=jpegsFromPdf(buf);if(!pages.length){status('عم يقرأ الملف بطريقة ثانية…',0);pages=await pdfjsPages(buf)}
+      const before=cards.length;await ingest(pages,f.name);
+      if(cards.length===before)status(`ما قدرت ألاقي لقطات بـ«${f.name}». هالأداة للملفات اللي طالعة من لوح اللقطات.`);
+    }
+    render();if(cards.length)status(`${cards.length} لقطة · ${Math.ceil(cards.length/tpl.per)} صفحة. رتّبهم ونزّل الملف.`);
+  }catch(e){console.error(e);status('صار خطأ بقراءة الملف. جرّب كمان مرة.')}
+}
+const drop=$('#drop'),file=$('#file');
+drop.onclick=()=>file.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
+file.onchange=()=>{addFiles(file.files);file.value=''};
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+
+$('#bSave').onclick=async()=>{
+  if(!cards.length||!tpl)return;if(!window.jspdf){status('أدوات الـPDF ما حمّلت. حدّث الصفحة.');return}
+  const b=$('#bSave');b.disabled=true;
+  try{const blob=await buildPdf();const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fileName+' - مرتب.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);status('جاهز. انحفظ الملف الجديد.')}
+  catch(e){console.error(e);status('صار خطأ بتجهيز الملف. جرّب كمان مرة.')}
+  b.disabled=false;
+};
+window.__test={cards:()=>cards,tpl:()=>tpl,buildPdfCanvas:async p=>{} };
+}
+</script>
+</body>
+</html>

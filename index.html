@@ -178,6 +178,7 @@ main{padding:28px clamp(14px,3vw,40px) 60px;display:flex;flex-direction:column;a
   </div>
 
   <button class="btn pri" id="sortBtn" type="button">رتّب اللقطات بسهولة</button>
+  <a class="btn" href="reorder.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">رتّب ملف PDF جاهز</a>
   <details open>
     <summary>ترتيب اللقطات</summary>
     <p class="note">اسحب لتغيير الترتيب، أو استخدم الأسهم. اضغط على أي نص بالصفحة لتعدّله، وتحت كل لقطة «بالطول» و«بالعرض»: الملوّن مختار، اضغط على أي وحدة لتشيلها أو ترجعها.</p>
@@ -266,7 +267,7 @@ shots=SAMPLES.slice();
 function applyBrand(){
   const r=document.documentElement.style;
   r.setProperty('--c1',brand.c1);r.setProperty('--c2',brand.c2);r.setProperty('--f',`'${brand.font}'`);r.setProperty('--paper',brand.paper||'#f6f4e8');
-  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>لوح اللقطات</h1><p class="sub">${esc(brand.name)} · v6</p></div>`;
+  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>لوح اللقطات</h1><p class="sub">${esc(brand.name)} · v7</p></div>`;
   save('ss_brand2',brand);
 }
 function seg(el,items,cur,fn){
