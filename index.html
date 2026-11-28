@@ -243,7 +243,7 @@ shots=SAMPLES.slice();
 function applyBrand(){
   const r=document.documentElement.style;
   r.setProperty('--c1',brand.c1);r.setProperty('--c2',brand.c2);r.setProperty('--f',`'${brand.font}'`);r.setProperty('--paper',brand.paper||'#f6f4e8');
-  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>لوح اللقطات</h1><p class="sub">${esc(brand.name)}</p></div>`;
+  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>لوح اللقطات</h1><p class="sub">${esc(brand.name)} · v4</p></div>`;
   save('ss_brand2',brand);
 }
 function seg(el,items,cur,fn){
@@ -433,8 +433,8 @@ const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 const fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function prog(t,p){status(t);$('#pickNote').innerHTML=esc(t)+(p!=null?`<span class="prog"><i style="width:${Math.round(p*100)}%"></i></span>`:'')}
 
-/* split the video into shots by detecting cuts, then grab one sharp frame from the middle of each shot.
-   Memory-light: keeps only a small canvas + a JPEG blob per shot, and fully releases the video after each run. */
+/* split the video into shots in ONE pass: detect cuts and grab each shot's frame while scanning (no second pass).
+   Memory-light, releases the video after each run, and never waits more than ~2 min. */
 let reelVideo=null;
 function freeVideo(){if(!reelVideo)return;try{reelVideo.pause();reelVideo.removeAttribute('src');reelVideo.load();reelVideo.remove()}catch(e){}reelVideo=null}
 async function extractShots(file){
@@ -449,27 +449,27 @@ async function extractShots(file){
     const TW=48,TH=27,tiny=document.createElement('canvas');tiny.width=TW;tiny.height=TH;const tx=tiny.getContext('2d',{willReadFrequently:true});
     const gray=()=>{tx.drawImage(v,0,0,TW,TH);const d=tx.getImageData(0,0,TW,TH).data,g=new Float32Array(TW*TH);let m=0;for(let i=0,j=0;i<d.length;i+=4,j++){g[j]=(d[i]+d[i+1]+d[i+2])/3;m+=g[j]}return{g,m:m/g.length}};
     const mad=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
-    const step=Math.max(.2,dur/180);const segs=[];let cur=null,last=null;
-    for(let t=.05;t<dur;t+=step){
-      await seek(v,t);const {g,m}=gray();
-      if(!cur){cur={t0:t,ref:g,dark:0,n:0}}
-      else if(mad(g,last)>24||mad(g,cur.ref)>42){cur.end=t;segs.push(cur);cur={t0:t,ref:g,dark:0,n:0}}
-      cur.n++;if(m<10||m>248)cur.dark++;last=g;
-      prog(`عم يقسم الفيديو للقطات… ${Math.round(t/dur*100)}%`,t/dur*.6);
-    }
-    if(cur){cur.end=dur;segs.push(cur)}
-    let keep=segs.filter(s=>s.dark<s.n*.6&&(s.end-s.t0>=.25||segs.length<4));
-    if(keep.length>60){const k=keep.length/60;keep=Array.from({length:60},(_,i)=>keep[Math.floor(i*k)])}
-    const out=[];let prevG=null;
     const big=document.createElement('canvas');const bx=big.getContext('2d');
-    for(let i=0;i<keep.length;i++){
-      const s=keep[i];await seek(v,s.t0+(s.end-s.t0)*.5);const {g,m}=gray();
-      prog(`عم يجهّز اللقطة ${i+1} من ${keep.length}…`,.6+.4*(i+1)/keep.length);
-      if(m<10||m>248)continue;if(prevG&&mad(g,prevG)<9)continue;prevG=g;
-      const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));big.width=Math.round(v.videoWidth*k);big.height=Math.round(v.videoHeight*k);bx.drawImage(v,0,0,big.width,big.height);
-      const blob=await toBlob(big,.88);
-      const kt=Math.min(1,420/Math.max(big.width,big.height));const tc=document.createElement('canvas');tc.width=Math.round(big.width*kt);tc.height=Math.round(big.height*kt);tc.getContext('2d').drawImage(big,0,0,tc.width,tc.height);
-      out.push({t:s.t0,len:s.end-s.t0,c:tc,blob,th:tc.toDataURL('image/jpeg',.8),on:false});
+    const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));big.width=Math.round(v.videoWidth*k);big.height=Math.round(v.videoHeight*k);
+    const grab=async()=>{bx.drawImage(v,0,0,big.width,big.height);const blob=await toBlob(big,.88);const kt=Math.min(1,420/Math.max(big.width,big.height));const tc=document.createElement('canvas');tc.width=Math.round(big.width*kt);tc.height=Math.round(big.height*kt);tc.getContext('2d').drawImage(big,0,0,tc.width,tc.height);return{c:tc,blob,th:tc.toDataURL('image/jpeg',.8)}};
+    const step=Math.max(.25,dur/120);const segs=[];let cur=null,last=null;const t0=Date.now();
+    for(let t=.05;t<dur;t+=step){
+      if(Date.now()-t0>120000)break;
+      await seek(v,t);const {g,m}=gray();const dark=m<10||m>248;
+      if(!cur||mad(g,last)>24||mad(g,cur.ref)>42){if(cur){cur.end=t;segs.push(cur)}cur={t0:t,ref:g,n:0,dark:0,shot:null,shotN:0}}
+      cur.n++;if(dark)cur.dark++;
+      /* take the 2nd sample of a shot (past any transition), or the 1st if the shot is short */
+      if(!dark&&(cur.shotN===0||(cur.shotN===1&&cur.n===2))){cur.shot=await grab();cur.shotN=cur.n;cur.g=g}
+      last=g;
+      prog(`عم يقسم الفيديو للقطات… ${Math.round(t/dur*100)}% · ${segs.length+1} لقطة`,t/dur);
+    }
+    if(cur){cur.end=Math.min(dur,cur.end||dur);segs.push(cur)}
+    const out=[];let prevG=null;
+    for(const s of segs){
+      if(!s.shot||s.dark>=s.n*.6)continue;if(s.end-s.t0<.25&&segs.length>=4)continue;
+      if(prevG&&mad(s.g,prevG)<9)continue;prevG=s.g;
+      out.push({t:s.t0,len:s.end-s.t0,...s.shot,on:false});
+      if(out.length>=60)break;
     }
     big.width=big.height=1;
     return out;
