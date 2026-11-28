@@ -107,6 +107,20 @@ main{padding:28px clamp(14px,3vw,40px) 60px;display:flex;flex-direction:column;a
 .sc.tgt{border-color:var(--c2);border-style:dashed}
 .sortable-ghost{opacity:.3}
 .sortable-chosen{transform:scale(1.04)}
+.rep .rsum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 16px}
+.rep .rsum div{background:#fff;border:1px solid #e4ddc8;border-radius:6px;padding:10px 12px}
+.rep .rsum b{display:block;font-size:26px;line-height:1.1;color:var(--c2)}
+.rep .rsum small{font-size:11px;color:#6e665a}
+.rep h3{font-size:18px;margin:6px 0 10px}
+.rep .rr{display:grid;grid-template-columns:26px 54px minmax(0,1fr) 120px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #e4ddc8}
+.rep .rr .rk{font-weight:700;color:#6e665a;font-size:13px;text-align:center}
+.rep .rr .th{width:54px;height:54px;border-radius:4px;background:#111 center/cover}
+.rep .rr .tx b{display:block;font-size:13px;line-height:1.35}
+.rep .rr .tx span{display:block;font-size:11px;color:#5a5247;line-height:1.45}
+.rep .rr .bar{height:8px;background:#e9e3cf;border-radius:8px;overflow:hidden}.rep .rr .bar i{display:block;height:100%;background:var(--c2)}
+.rep .rr .sv{font-size:12px;font-weight:700;margin-top:3px;text-align:left}
+.rep .rr.lo .bar i{background:#9c8f78}
+.dangerbtn{color:#a33;border-color:#e2c9c2}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:light-dark(#ece7d6,#2a211d);padding:4px;border-radius:12px;position:sticky;top:0;z-index:4}
 .tabs button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:700;font-size:14px;cursor:pointer;color:var(--mute);padding:0 4px}
 .tabs button[aria-pressed=true]{background:var(--c2);color:#fff}
@@ -128,8 +142,8 @@ textarea:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
 .rl{display:flex;align-items:center;gap:8px;background:light-dark(#fffdf6,#2a211d);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 .rl a{flex:1;min-width:0;color:var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl .qrb{min-height:36px;font-size:13px;padding:0 10px;flex:none}
-.pf{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--ink)}
-.pf-instagram{background:#e1306c;color:#fff}.pf-youtube{background:#e62117;color:#fff}.pf-pinterest{background:#bd081c;color:#fff}.pf-tiktok{background:#111;color:#fff}.pf-vimeo{background:#1ab7ea;color:#fff}
+.plat{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--ink)}
+.plat-instagram{background:#e1306c;color:#fff}.plat-youtube{background:#e62117;color:#fff}.plat-pinterest{background:#bd081c;color:#fff}.plat-tiktok{background:#111;color:#fff}.plat-vimeo{background:#1ab7ea;color:#fff}
 .qrrow{display:flex;gap:6px}.qrrow input{flex:1}.qrrow .btn{flex:none}
 .card .dd{white-space:pre-line;overflow-wrap:anywhere}
 .pgrid .pk .why{display:none}.pgrid .pk .tt{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgrid .pk .sc{font-size:11px}.pgrid .pk .bd{padding:6px 8px 8px}
@@ -182,6 +196,7 @@ textarea:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
     <label for="qrUrl" style="margin:4px 0 0">رابط ← باركود QR</label>
     <div class="qrrow"><input type="text" id="qrUrl" placeholder="الصق رابط إنستا، يوتيوب، بنترست…" inputmode="url" autocomplete="off"><button class="btn" id="qrAdd" type="button">ضيفه</button></div>
     <button class="btn pri" id="pdf">نزّل PDF مقاس A4</button>
+    <button class="btn dangerbtn" id="newBoard" type="button">ابدأ لوح جديد</button>
   </div>
 
   <div data-tab="reel" class="tgroup">
@@ -228,6 +243,8 @@ textarea:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
     <div class="seg" id="segAspect"></div>
     <label>لغة الوصف</label>
     <div class="seg" id="segLang"></div>
+    <label>صفحة «تقرير عين المشاهد» بآخر الملف</label>
+    <div class="seg" id="segReport"></div>
   </details>
 
   <details data-tab="board">
@@ -295,6 +312,7 @@ textarea:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
     <div class="hd"><b>رتّب اللقطات</b><button class="btn pri" id="sDone" type="button">تم</button></div>
     <p class="note" id="sortNote" style="margin:0">اسحب أي لقطة لمكانها. أو اضغط على لقطة، وبعدين اضغط على المكان اللي بدك إياها فيه.</p>
     <div class="row"><button class="btn" id="sFirst" type="button">للأول</button><button class="btn" id="sLast" type="button">للآخر</button><button class="btn" id="sDel" type="button">احذف</button></div>
+    <button class="btn" id="sScore" type="button">رتّبهم من الأقوى للأضعف حسب تقييم الذكاء</button>
   </div>
   <div class="sgrid" id="sgrid"></div>
 </div>
@@ -331,7 +349,7 @@ shots=SAMPLES.slice();
 function applyBrand(){
   const r=document.documentElement.style;
   r.setProperty('--c1',brand.c1);r.setProperty('--c2',brand.c2);r.setProperty('--f',`'${brand.font}'`);r.setProperty('--paper',brand.paper||'#f6f4e8');
-  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v10</p></div>`;
+  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v11</p></div>`;
   save('ss_brand2',brand);
 }
 function seg(el,items,cur,fn){
@@ -342,6 +360,7 @@ function renderControls(){
   seg($('#segLayout'),LAYOUTS,opt.layout,v=>{opt.layout=+v;save('ss_opt',opt);renderControls();renderPages()});
   seg($('#segAspect'),ASPECTS,opt.aspect,v=>{opt.aspect=v;save('ss_opt',opt);renderControls();renderPages()});
   seg($('#segLang'),LANGS,opt.lang,v=>{opt.lang=v;save('ss_opt',opt);renderControls()});
+  seg($('#segReport'),[['1','نعم'],['0','لا']],opt.report===false?'0':'1',v=>{opt.report=v==='1';save('ss_opt',opt);renderControls();renderPages()});
 }
 
 function renderStrip(){
@@ -369,15 +388,32 @@ function pageHTML(list,pi,total){
   <div class="pf"><span>${esc(brand.name)}${brand.tag?' · '+esc(brand.tag):''}</span><span>${pi+1} / ${total}</span></div></div>`;
 }
 let scale=1;
+const eyeOf=s=>{const m=String(s.details||'').match(/(?:عين المشاهد|Viewer's eye):\s*(.+)$/m);return m?m[1].trim():''};
+const firstLine=s=>String(s.details||'').split('\n')[0];
+function reportPages(startIdx,total){
+  const sc=shots.map((s,i)=>({s,n:i+1})).filter(x=>x.s.score>0&&!x.s.sample);if(!sc.length)return[];
+  const ranked=sc.slice().sort((a,b)=>b.s.score-a.s.score);
+  const avg=(sc.reduce((a,x)=>a+x.s.score,0)/sc.length).toFixed(1);const strong=sc.filter(x=>x.s.score>=8).length,weak=sc.filter(x=>x.s.score<=5).length;
+  const per1=11,perN=14,pages=[];let i=0,p=0;
+  while(i<ranked.length){const n=p?perN:per1;pages.push(ranked.slice(i,i+n));i+=n;p++}
+  const custom=!!brand.logo;const sub=[proj.client,proj.date].filter(Boolean).map(esc).join(' · ');
+  return pages.map((list,k)=>`<div class="page rep"><div class="ph"><div class="who">${custom?`<img src="${esc(brand.logo)}" alt=""><div><b>${esc(brand.name)}</b><small>${esc(brand.tag)}</small></div>`:`<img class="ic" src="${ICON}" alt=""><img class="wm" src="${WORD}" alt="ضياء Diyaa">`}</div>
+  <div class="proj"><b>تقرير عين المشاهد</b><small>${esc(proj.title||'Diyaa Frames')}${sub?' · '+sub:''}</small></div></div>
+  ${k?'':`<div class="rsum"><div><b>${avg}</b><small>متوسط قوة اللقطات من 10</small></div><div><b>${sc.length}</b><small>لقطة مقيّمة</small></div><div><b>${strong}</b><small>لقطة قوية (8 وفوق)</small></div><div><b>${weak}</b><small>لقطة بدها شغل (5 وتحت)</small></div></div><h3>اللقطات من الأقوى للأضعف</h3>`}
+  <div style="flex:1">${list.map((x,j)=>`<div class="rr ${x.s.score<=5?'lo':''}"><span class="rk">${(k?per1+(k-1)*perN:0)+j+1}</span><div class="th" style="background-image:url('${esc(x.s.src)}')${x.s.qr?';background-size:contain;background-color:#fff':''}"></div><div class="tx"><b>${String(x.n).padStart(2,'0')} · ${esc(x.s.title||'بدون عنوان')}</b><span>${esc(eyeOf(x.s)||firstLine(x.s))}</span></div><div><div class="bar"><i style="width:${x.s.score*10}%"></i></div><div class="sv">${esc(x.s.score)}/10</div></div></div>`).join('')}</div>
+  <div class="pf"><span>${esc(brand.name)}${brand.tag?' · '+esc(brand.tag):''}</span><span>${startIdx+k+1} / ${total}</span></div></div>`);
+}
 function renderPages(){
-  renderStrip();
+  renderStrip();queueSave();
   const P=$('#pages');
   if(!shots.length){P.innerHTML='<div class="empty">ارفع سكرينات اللقطات من الشريط الجانبي، وبترتبهم هون على صفحات A4 بهويتك.</div>';return}
-  const per=opt.layout,total=Math.ceil(shots.length/per);let out='';
-  for(let p=0;p<total;p++){
+  const per=opt.layout,main=Math.ceil(shots.length/per);
+  const repCount=opt.report===false?0:reportPages(0,0).length;const total=main+repCount;let out='';
+  for(let p=0;p<main;p++){
     const list=shots.slice(p*per,p*per+per).map((s,j)=>({s,n:p*per+j+1}));
     out+=`<div class="pw">${pageHTML(list,p,total)}</div>`;
   }
+  if(repCount)reportPages(main,total).forEach(pg=>{out+=`<div class="pw">${pg}</div>`});
   P.innerHTML=out;fit();
 }
 function fit(){
@@ -442,6 +478,7 @@ let ai=null,aiImages=false;
 async function describe(s,force){
   if(!ai){if(!needKey())status('ميزة الكتابة بالذكاء مش متاحة هون، بتقدر تكتب التفاصيل بإيدك.');return false}
   if(s.sample){status('هاي صورة مثال. ارفع لقطاتك الحقيقية عشان ينكتب وصفها.');return false}
+  if(s.qr)return true;
   if(!s.blob)return false;
   if(!force&&s.details)return true;
   s.busy=true;renderStrip();
@@ -469,11 +506,11 @@ Write title, details and eye in ${ar?'Arabic (simple, clear Modern Standard Arab
 }
 $('#aiAll').onclick=async()=>{
   if(needKey())return;
-  const todo=shots.filter(s=>!s.sample&&!s.details);
+  const todo=shots.filter(s=>!s.sample&&!s.qr&&(!s.details||!s.score));
   if(!todo.length){status(shots.some(s=>s.sample)?'ارفع لقطاتك أول.':'كل اللقطات إلها وصف. استخدم ↻ لتعيد أي وحدة.');return}
   const b=$('#aiAll');b.disabled=true;
   let done=0,stop=false;const q=todo.slice();status(`عم يكتب وصف ${todo.length} لقطة…`);
-  await Promise.all([0,1,2].map(async()=>{while(q.length&&!stop){if(!await describe(q.shift(),false))stop=true;else status(`عم يكتب الوصف… ${++done} من ${todo.length}`)}}));
+  await Promise.all([0,1,2].map(async()=>{while(q.length&&!stop){if(!await describe(q.shift(),true))stop=true;else status(`عم يكتب الوصف… ${++done} من ${todo.length}`)}}));
   b.disabled=false;if(!$('#status').textContent.includes('ما '))status('خلص. بتقدر تعدّل أي نص بالضغط عليه.');
 };
 
@@ -690,7 +727,7 @@ const platOf=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /in
 const searchLinks=q=>[['Instagram','https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(q)],['Pinterest','https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q+' cinematic')],['YouTube','https://www.youtube.com/results?search_query='+encodeURIComponent(q+' cinematic b-roll')],['TikTok','https://www.tiktok.com/search?q='+encodeURIComponent(q)]];
 function renderRef(){
   $('#refOut').innerHTML=refs.map((s,i)=>`<div class="refshot"><h4>${i+1}. ${esc(s.title)}</h4><p>${esc(s.desc)}</p>
-   <div class="rlist">${s.links.length?s.links.map((l,j)=>`<div class="rl"><span class="pf pf-${esc(l.p.toLowerCase())}">${esc(l.p)}</span><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a><button class="btn qrb" type="button" data-i="${i}" data-j="${j}">QR للوح</button></div>`).join(''):`<span class="note">${s.loading?'عم يدوّر على روابط من النت…':(ai&&ai.web?'ما لقيت روابط مباشرة لهاي اللقطة، جرّب أزرار البحث تحت.':'ابحث من الأزرار تحت.')}</span>`}</div>
+   <div class="rlist">${s.links.length?s.links.map((l,j)=>`<div class="rl"><span class="plat plat-${esc(l.p.toLowerCase())}">${esc(l.p)}</span><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a><button class="btn qrb" type="button" data-i="${i}" data-j="${j}">QR للوح</button></div>`).join(''):`<span class="note">${s.loading?'عم يدوّر على روابط من النت…':(ai&&ai.web?'ما لقيت روابط مباشرة لهاي اللقطة، جرّب أزرار البحث تحت.':'ابحث من الأزرار تحت.')}</span>`}</div>
    <div class="rlinks"><span>دوّر على:</span>${searchLinks(s.q).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`).join('');
 }
 $('#refOut').addEventListener('click',async e=>{const b=e.target.closest('.qrb');if(!b)return;const s=refs[+b.dataset.i],l=s.links[+b.dataset.j];
@@ -811,7 +848,19 @@ $('#pSave').onclick=async()=>{if(!pcards.length||!ptpl)return;if(!window.jspdf){
   catch(e){status(e&&e.code==='declined'?'انلغى التنزيل.':'صار خطأ بتجهيز الملف. جرّب كمان مرة.')}b.disabled=false};
 }
 
+/* ---------- autosave: the board survives closing the page (IndexedDB, this device only) ---------- */
+let dbP=null,saveT=null,restoring=true;
+function idb(){if(!dbP)dbP=new Promise((res,rej)=>{try{const r=indexedDB.open('diyaa-frames',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbP}
+async function kv(op,key,val){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv',op==='get'?'readonly':'readwrite'),st=t.objectStore('kv');const r=op==='get'?st.get(key):op==='del'?st.delete(key):st.put(val,key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function queueSave(){if(restoring)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{const list=shots.filter(s=>!s.sample).map(({id,src,blob,title,details,orient,fmt,score,qr,name})=>({id,src,blob,title,details,orient,fmt,score,qr,name}));await kv('put','board',list)}catch(e){}},700)}
+$('#pages').addEventListener('input',queueSave);$('#pages').addEventListener('click',queueSave);
+$('#newBoard').onclick=()=>{const b=$('#newBoard');
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟ اضغط كمان مرة لتمسح اللوح';setTimeout(()=>{b.dataset.armed='';b.textContent='ابدأ لوح جديد'},4000);return}
+  b.dataset.armed='';b.textContent='ابدأ لوح جديد';shots=[];renderPages();status('بلّشت لوح جديد.')};
+$('#sScore').onclick=()=>{if(!shots.some(s=>s.score)){status('ما في تقييمات لسا. اضغط «اكتب التفاصيل بالذكاء» أول.');return}shots.sort((a,b)=>(b.score||0)-(a.score||0));renderSorter()};
+
 applyBrand();renderControls();renderPages();setTab(tab);
+(async()=>{try{const saved=await kv('get','board');if(Array.isArray(saved)&&saved.length){shots=saved.map(s=>({...s,id:s.id||uid()}));restoring=false;renderPages();status(`رجّعتلك لوحك من آخر مرة: ${saved.length} لقطة.`)}}catch(e){}restoring=false})();
 status('هذول أمثلة. ارفع سكريناتك لتبلّش.');
 
 /* standalone mode: no Claude host → Anthropic API with the user's own key, normal downloads */
