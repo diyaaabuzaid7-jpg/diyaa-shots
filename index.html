@@ -428,22 +428,28 @@ vfile.onchange=()=>{if(vfile.files[0])runReel(vfile.files[0]);vfile.value=''};
 ['dragleave','drop'].forEach(t=>vdrop.addEventListener(t,e=>{e.preventDefault();vdrop.classList.remove('over')}));
 vdrop.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('video/'));if(f)runReel(f)});
 
-const seek=(v,t)=>new Promise(r=>{let done=false;const on=()=>{if(done)return;done=true;v.removeEventListener('seeked',on);r()};v.addEventListener('seeked',on);setTimeout(on,1500);v.currentTime=t});
+const seek=(v,t)=>new Promise(r=>{let done=false;const on=()=>{if(done)return;done=true;v.removeEventListener('seeked',on);clearTimeout(to);r()};v.addEventListener('seeked',on);const to=setTimeout(on,700);v.currentTime=t});
 const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 const fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function prog(t,p){status(t);$('#pickNote').innerHTML=esc(t)+(p!=null?`<span class="prog"><i style="width:${Math.round(p*100)}%"></i></span>`:'')}
 
-/* split the video into shots by detecting cuts, then grab one sharp frame from the middle of each shot */
+/* split the video into shots by detecting cuts, then grab one sharp frame from the middle of each shot.
+   Memory-light: keeps only a small canvas + a JPEG blob per shot, and fully releases the video after each run. */
+let reelVideo=null;
+function freeVideo(){if(!reelVideo)return;try{reelVideo.pause();reelVideo.removeAttribute('src');reelVideo.load();reelVideo.remove()}catch(e){}reelVideo=null}
 async function extractShots(file){
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  freeVideo();
+  const v=document.createElement('video');reelVideo=v;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+  v.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);
   const u=URL.createObjectURL(file);v.src=u;
   try{
-    await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('video'))});
+    await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('video')),20000);v.onloadeddata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej(new Error('video'))}});
+    try{await v.play();v.pause()}catch(e){}
     const dur=v.duration||0;if(!dur||!isFinite(dur))throw new Error('video');
     const TW=48,TH=27,tiny=document.createElement('canvas');tiny.width=TW;tiny.height=TH;const tx=tiny.getContext('2d',{willReadFrequently:true});
     const gray=()=>{tx.drawImage(v,0,0,TW,TH);const d=tx.getImageData(0,0,TW,TH).data,g=new Float32Array(TW*TH);let m=0;for(let i=0,j=0;i<d.length;i+=4,j++){g[j]=(d[i]+d[i+1]+d[i+2])/3;m+=g[j]}return{g,m:m/g.length}};
     const mad=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
-    const step=Math.max(.15,dur/260);const segs=[];let cur=null,last=null;
+    const step=Math.max(.2,dur/180);const segs=[];let cur=null,last=null;
     for(let t=.05;t<dur;t+=step){
       await seek(v,t);const {g,m}=gray();
       if(!cur){cur={t0:t,ref:g,dark:0,n:0}}
@@ -453,18 +459,21 @@ async function extractShots(file){
     }
     if(cur){cur.end=dur;segs.push(cur)}
     let keep=segs.filter(s=>s.dark<s.n*.6&&(s.end-s.t0>=.25||segs.length<4));
-    if(keep.length>80){const k=keep.length/80;keep=Array.from({length:80},(_,i)=>keep[Math.floor(i*k)])}
+    if(keep.length>60){const k=keep.length/60;keep=Array.from({length:60},(_,i)=>keep[Math.floor(i*k)])}
     const out=[];let prevG=null;
+    const big=document.createElement('canvas');const bx=big.getContext('2d');
     for(let i=0;i<keep.length;i++){
       const s=keep[i];await seek(v,s.t0+(s.end-s.t0)*.5);const {g,m}=gray();
       prog(`عم يجهّز اللقطة ${i+1} من ${keep.length}…`,.6+.4*(i+1)/keep.length);
       if(m<10||m>248)continue;if(prevG&&mad(g,prevG)<9)continue;prevG=g;
-      const k=Math.min(1,1800/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-      const kt=Math.min(1,420/Math.max(c.width,c.height));const tc=document.createElement('canvas');tc.width=Math.round(c.width*kt);tc.height=Math.round(c.height*kt);tc.getContext('2d').drawImage(c,0,0,tc.width,tc.height);
-      out.push({t:s.t0,len:s.end-s.t0,c,th:tc.toDataURL('image/jpeg',.8),on:false});
+      const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));big.width=Math.round(v.videoWidth*k);big.height=Math.round(v.videoHeight*k);bx.drawImage(v,0,0,big.width,big.height);
+      const blob=await toBlob(big,.88);
+      const kt=Math.min(1,420/Math.max(big.width,big.height));const tc=document.createElement('canvas');tc.width=Math.round(big.width*kt);tc.height=Math.round(big.height*kt);tc.getContext('2d').drawImage(big,0,0,tc.width,tc.height);
+      out.push({t:s.t0,len:s.end-s.t0,c:tc,blob,th:tc.toDataURL('image/jpeg',.8),on:false});
     }
+    big.width=big.height=1;
     return out;
-  }finally{URL.revokeObjectURL(u);v.removeAttribute('src');v.load()}
+  }finally{URL.revokeObjectURL(u);freeVideo()}
 }
 function contactSheet(fr){
   const cols=Math.min(6,fr.length),rows=Math.ceil(fr.length/cols);const ar=fr[0].c.width/fr[0].c.height;
@@ -499,7 +508,7 @@ Write title and why in ${ar?'Arabic (simple, clear)':'English'}.`;
 const aiErr=e=>e&&e.code==='not_granted'?'ما انعطى إذن للذكاء.':e&&e.code==='rate_limited'?'ضغط كثير هلأ، جرّب بعد شوي.':'ما زبط التقييم، جرّب كمان مرة.';
 async function runReel(file){
   if(busyReel)return;busyReel=true;
-  $('#picks').hidden=false;$('#pgrid').innerHTML='';$('#ptools').hidden=true;$('#pickTitle').textContent='لقطات الريل';
+  frames=[];$('#picks').hidden=false;$('#pgrid').innerHTML='';$('#ptools').hidden=true;$('#pickTitle').textContent='لقطات الريل';
   $('#picks').scrollIntoView({behavior:'smooth',block:'start'});
   try{
     prog('عم يفتح الفيديو…',0);
@@ -533,11 +542,11 @@ $('#rateBtn').onclick=async()=>{
   busyReel=false;$('#rateBtn').disabled=false;
 };
 $('#closePicks').onclick=()=>{$('#picks').hidden=true};
+const blobURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 $('#addPicks').onclick=async()=>{
   const sel=frames.filter(f=>f.on);if(!sel.length){status('اختار لقطة وحدة على الأقل.');$('#pickNote').textContent='اختار لقطة وحدة على الأقل.';return}
   if(shots.some(s=>s.sample))shots=shots.filter(s=>!s.sample);
-  for(const f of sel){const k=Math.min(1,900/Math.max(f.c.width,f.c.height));const c=document.createElement('canvas');c.width=f.c.width*k;c.height=f.c.height*k;c.getContext('2d').drawImage(f.c,0,0,c.width,c.height);
-    shots.push({id:uid(),src:f.c.toDataURL('image/jpeg',.9),blob:await toBlob(c,.82),title:f.title||'',details:f.why||'',name:'',orient:f.c.height>f.c.width?'v':'h'})}
+  for(const f of sel){shots.push({id:uid(),src:await blobURL(f.blob),blob:f.blob,title:f.title||'',details:f.why||'',name:'',orient:f.c.height>f.c.width?'v':'h'})}
   if(sel.some(f=>f.c.height>f.c.width)&&opt.aspect!=='9/16'){opt.aspect='9/16';save('ss_opt',opt);renderControls()}
   frames.forEach(f=>f.on=false);renderFrames();
   renderPages();status(`انضافوا ${sel.length} لقطات للوح.`);$('#pickNote').textContent=`انضافوا ${sel.length} لقطات للوح. بتقدر تختار غيرهم أو تسكّر.`;
