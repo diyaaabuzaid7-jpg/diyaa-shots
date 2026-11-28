@@ -700,7 +700,7 @@ Reply with JSON only: {"shots":[{"title":"...","desc":"...","q":"...","q2":"..."
     renderRef();$('#refNote').textContent='عم يجيب صور ريفرنس لكل لقطة…';status('عم يجيب صور ريفرنس…');
     let done=0;const queue=refs.slice();
     await Promise.all([0,1,2].map(async()=>{while(queue.length){const s=queue.shift();
-      let a=await ovSearch(s.q);if(a.length<4&&s.q2)a=a.concat(await ovSearch(s.q2));const w=await wmSearch(s.q);
+      let a=await ovSearch(s.q);if(a.length<4&&s.q2)a=a.concat(await ovSearch(s.q2));const w=a.length<6?await wmSearch(s.q):[];
       const seen=new Set(),all=[];for(let i=0;i<Math.max(a.length,w.length);i++)for(const x of [a[i],w[i]])if(x&&!seen.has(x.th)){seen.add(x.th);all.push({...x,on:false})}
       s.imgs=all.slice(0,10);s.loading=false;done++;renderRef();$('#refNote').textContent=`عم يجيب صور… ${done} من ${refs.length}`}}));
     $('#refNote').textContent='اضغط على الصور اللي عجبتك، وبعدين «أضف للوح». الصور من مكتبات صور مفتوحة (Openverse وWikimedia)، ولكل لقطة روابط بحث أكثر.';status('الريفرنس جاهز.');
