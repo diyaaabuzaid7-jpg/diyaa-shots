@@ -253,6 +253,44 @@ main{background:radial-gradient(1200px 600px at 50% -10%,light-dark(#F4F1E6,#1C1
   .bar{top:8px}
 }
 @media(prefers-reduced-motion:reduce){.tabs button,.btn,.drop{transition:none}}
+/* ===== v14 glass: frosted panels over a warm light-table glow =====
+   the backdrop is the one bold thing (brick + amber light behind frosted glass); the A4 paper stays solid paper */
+:root{--glass:light-dark(rgba(255,253,246,.58),rgba(30,22,19,.55));--glass2:light-dark(rgba(255,255,255,.42),rgba(255,240,225,.06));--edge:light-dark(rgba(255,255,255,.75),rgba(255,235,220,.12));--edge2:light-dark(rgba(120,70,40,.14),rgba(0,0,0,.35));--blur:blur(26px) saturate(1.7)}
+body{background:light-dark(#EFE7D6,#120C0A)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60vmax 50vmax at 90% 0%,light-dark(rgba(132,58,33,.62),rgba(150,62,32,.62)),transparent 62%),
+ radial-gradient(50vmax 44vmax at 0% 38%,light-dark(rgba(222,158,86,.58),rgba(176,98,42,.36)),transparent 64%),
+ radial-gradient(60vmax 50vmax at 75% 100%,light-dark(rgba(94,39,22,.48),rgba(110,44,24,.6)),transparent 62%),
+ radial-gradient(44vmax 40vmax at 20% 100%,light-dark(rgba(250,246,232,.95),rgba(70,40,28,.5)),transparent 66%)}
+main{background:none}
+.rail,main>.bar,.tabs,.picks,.empty,.stop,.sorter>.stop{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 24px 48px -28px var(--edge2)}
+.rail{border-width:0 0 0 1px;border-inline-end:1px solid var(--edge);box-shadow:inset -1px 0 0 var(--edge2)}
+@media(min-width:861px){.rail{margin:12px;height:calc(100vh - 24px);top:12px;border-radius:28px;border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 30px 60px -34px var(--edge2)}.tabs{box-shadow:inset 0 1px 0 var(--edge)}.app{grid-template-columns:364px minmax(0,1fr)}}
+.tabs{background:var(--glass2);-webkit-backdrop-filter:none;backdrop-filter:none}
+.tabs button[aria-pressed=true]{background:linear-gradient(180deg,#9A4527,#843a21 60%,#74321C);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 20px -10px rgba(94,39,22,.8)}
+.tgroup,.th,.rl,details{background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}
+details{border-top:0;border-radius:18px;padding:12px 14px}
+.drop{background:var(--glass2);border-color:light-dark(rgba(132,58,33,.35),rgba(255,220,200,.22))}
+.drop.over,.drop:hover{background:light-dark(rgba(255,255,255,.7),rgba(255,240,225,.1))}
+.btn,input[type=text],select,textarea,.seg{background:light-dark(rgba(255,255,255,.55),rgba(255,240,225,.07));border-color:var(--edge);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06))}
+.btn:hover{background:light-dark(rgba(255,255,255,.8),rgba(255,240,225,.12))}
+.btn.pri{background:linear-gradient(180deg,#9A4527,#843a21 60%,#74321C);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 24px -12px rgba(94,39,22,.85)}
+.btn.pri:hover{background:linear-gradient(180deg,#A64C2B,#8E3F24 60%,#7A351E)}
+.seg button[aria-pressed=true]{background:light-dark(#141414,#F3EDE0);color:light-dark(#fff,#141414);border-radius:9px}
+.seg{padding:3px;gap:2px;border-radius:12px}
+.status:not(:empty){background:light-dark(rgba(132,58,33,.12),rgba(240,180,150,.12));box-shadow:inset 0 0 0 1px light-dark(rgba(132,58,33,.2),rgba(240,180,150,.18))}
+main>.bar{border-radius:20px;top:12px}
+.bar .seg{background:light-dark(rgba(255,255,255,.4),rgba(255,240,225,.05))}
+.picks,.empty{border-radius:26px}
+.pk{background:light-dark(rgba(255,255,255,.6),rgba(255,240,225,.06));border-color:var(--edge)}
+.pw{box-shadow:0 40px 80px -36px rgba(60,25,10,.6),0 0 0 1px rgba(255,255,255,.4)}
+.card.mc{box-shadow:0 30px 50px -30px rgba(60,25,10,.6),0 0 0 1px rgba(255,255,255,.5)}
+.sorter{background:transparent}.sorter::before{content:"";position:absolute;inset:0;z-index:-1;background:light-dark(rgba(239,231,214,.55),rgba(18,12,10,.6));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.rep .rr .bar{padding:0;box-shadow:none;position:static;border-radius:8px;background:#e9e3cf;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+@media(max-width:860px){.rail{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}
+ .tabs{background:light-dark(rgba(255,253,246,.55),rgba(30,22,19,.55));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 20px 40px -14px rgba(40,20,10,.5)}
+ .tgroup{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:light-dark(rgba(251,250,243,.96),rgba(33,26,23,.96))}}
 </style>
 </head>
 <body>
@@ -436,7 +474,7 @@ shots=SAMPLES.slice();
 function applyBrand(){
   const r=document.documentElement.style;
   r.setProperty('--c1',brand.c1);r.setProperty('--c2',brand.c2);r.setProperty('--f',`'${brand.font}'`);r.setProperty('--paper',brand.paper||'#f6f4e8');
-  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v13</p></div>`;
+  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v14</p></div>`;
   save('ss_brand2',brand);
 }
 function seg(el,items,cur,fn){
