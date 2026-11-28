@@ -185,6 +185,74 @@ textarea:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
 .cov .cstats{display:flex;justify-content:center;gap:28px;font-size:13px;color:#6e665a;margin-bottom:18px}.cov .cstats b{display:block;font-size:24px;color:var(--c2);text-align:center}
 .cov .tagc{position:absolute;top:10px;inset-inline-start:10px;background:var(--c2);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== v13 look: calm studio app in the Diyaa identity =====
+   one bold thing: the tab dock with drawn icons; everything else quiet, soft panels, generous touch targets */
+:root{--desk:light-dark(#ECE8DA,#15100E);--panel:light-dark(#FBFAF3,#211A17);--panel2:light-dark(#F3EFE2,#2A211D);--deep:#5E2716;--hair:light-dark(#E2DBC6,#3B302A)}
+body{background:var(--desk);-webkit-font-smoothing:antialiased}
+.rail{background:var(--panel);border-inline-end:1px solid var(--hair);padding:22px 20px 40px;gap:16px}
+.brandrow{gap:12px;padding:2px 2px 4px}
+.brandrow img{width:44px;height:48px}
+#railBrand h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+#railBrand .sub{font-size:12px}
+.tabs{background:var(--panel2);border-radius:16px;padding:5px;gap:4px;box-shadow:inset 0 0 0 1px var(--hair)}
+.tabs button{min-height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--mute);transition:background .18s,color .18s}
+.tabs button::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.tabs button[data-t=board]{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'><rect x='3.5' y='3.5' width='7' height='9' rx='1.6'/><rect x='13.5' y='3.5' width='7' height='5' rx='1.6'/><rect x='13.5' y='11.5' width='7' height='9' rx='1.6'/><rect x='3.5' y='15.5' width='7' height='5' rx='1.6'/></svg>")}
+.tabs button[data-t=reel]{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'><rect x='3.5' y='4' width='17' height='16' rx='3'/><path d='M3.5 8.5h17M3.5 15.5h17M8 4v4.5M16 4v4.5M8 15.5V20M16 15.5V20'/><path d='M10.5 10.3v3.4l3-1.7z' fill='black'/></svg>")}
+.tabs button[data-t=ref]{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.5 15.5l5 5'/><path d='M10.5 7.5v6M7.5 10.5h6'/></svg>")}
+.tabs button[data-t=pdf]{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M6 3.5h8l4.5 4.5v12.5H6z'/><path d='M14 3.5V8h4.5'/><path d='M9 13h6M9 16.5h4'/></svg>")}
+.tabs button[aria-pressed=true]{background:var(--c2);color:#fff;box-shadow:0 6px 14px -8px var(--deep)}
+.tgroup{background:var(--panel2);border-radius:18px;padding:14px;gap:10px;box-shadow:inset 0 0 0 1px var(--hair)}
+.hint{font-size:12.5px}
+.drop{border:1.5px dashed light-dark(#CFC5AA,#4A3C34);border-radius:16px;padding:20px 14px 18px;background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .2s,background .2s}
+.drop::before{content:"";width:34px;height:34px;margin-bottom:6px;border-radius:12px;background:var(--c2) center/18px no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 16V5M7 10l5-5 5 5M5 19h14'/></svg>")}
+.drop.over,.drop:hover{border-color:var(--c2);background:light-dark(#FFFDF6,#2E2420)}
+.drop b{font-size:15.5px}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--hair);background:var(--panel);font-weight:600;font-size:15px;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:light-dark(#CFC5AA,#55463D)}
+.btn:active{transform:scale(.985)}
+.btn.pri{background:var(--c2);border-color:var(--c2);color:#fff;box-shadow:0 8px 18px -12px var(--deep)}
+.btn.pri:hover{background:#7A351E}
+.dangerbtn{background:transparent;color:light-dark(#A33A2A,#E08A75);border-color:transparent;min-height:40px;font-size:14px}
+input[type=text],select,textarea{border-radius:12px;border-color:var(--hair);background:var(--panel);min-height:48px}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--c2);outline:3px solid light-dark(#EAD3C8,#4A2A1E);outline-offset:0}
+.seg{border:0;background:var(--panel);border-radius:12px;padding:4px;gap:4px;box-shadow:inset 0 0 0 1px var(--hair)}
+.seg button{border-radius:9px;min-height:40px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+details{border-top:0;background:var(--panel2);border-radius:16px;padding:4px 14px;box-shadow:inset 0 0 0 1px var(--hair)}
+details[open]{padding-bottom:14px}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);transition:transform .2s;margin-inline-end:4px}
+details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.rail>*{flex-shrink:0}
+@media(min-width:861px){.tabs{box-shadow:0 -16px 0 6px var(--panel),inset 0 0 0 1px var(--hair)}}
+.status{font-size:13px;min-height:0}
+.status:not(:empty){background:light-dark(#F1E5DC,#33241D);color:light-dark(#6B2E1A,#F0C9B8);border-radius:12px;padding:9px 12px;line-height:1.5}
+main{background:radial-gradient(1200px 600px at 50% -10%,light-dark(#F4F1E6,#1C1512),transparent 70%)}
+.bar{background:var(--panel);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:inset 0 0 0 1px var(--hair);position:sticky;top:10px;z-index:5}
+.bar h2{font-size:14px;padding-inline-start:6px}
+.bar .seg{background:var(--panel2)}
+.pw{border-radius:4px;box-shadow:0 30px 60px -30px rgba(60,30,15,.45),0 2px 6px rgba(60,30,15,.08)}
+.picks{background:var(--panel);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px}
+.ptop h3{font-size:22px;letter-spacing:-.01em}
+.card.mc{border-radius:20px;padding:12px 12px 14px;box-shadow:0 22px 40px -28px rgba(60,30,15,.55),0 0 0 1px var(--hair)}
+.card.mc .img{border-radius:12px}
+.mredo{border-radius:12px}
+.th{border-radius:12px;background:var(--panel)}
+.sc,.pk,.ri{border-radius:12px}
+.rl{background:var(--panel);border-color:var(--hair);border-radius:12px}
+.empty{background:var(--panel);border-radius:22px;padding:48px 24px;box-shadow:inset 0 0 0 1px var(--hair);max-width:560px}
+.sorter{background:var(--desk)}.stop{background:var(--panel)}
+@media(max-width:860px){
+  .rail{border-bottom:0;padding:18px 14px 8px}
+  .tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:22px;background:light-dark(rgba(251,250,243,.86),rgba(33,26,23,.86));-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 18px 40px -12px rgba(40,20,10,.45),inset 0 0 0 1px var(--hair)}
+  .tabs button{min-height:54px;border-radius:16px}
+  body{padding-bottom:104px}
+  main{padding-top:8px}
+  .bar{top:8px}
+}
+@media(prefers-reduced-motion:reduce){.tabs button,.btn,.drop{transition:none}}
 </style>
 </head>
 <body>
@@ -368,7 +436,7 @@ shots=SAMPLES.slice();
 function applyBrand(){
   const r=document.documentElement.style;
   r.setProperty('--c1',brand.c1);r.setProperty('--c2',brand.c2);r.setProperty('--f',`'${brand.font}'`);r.setProperty('--paper',brand.paper||'#f6f4e8');
-  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v12</p></div>`;
+  $('#railBrand').innerHTML=`<img src="${esc(brand.logo||ICON)}" alt="">`+`<div><h1>Diyaa Frames</h1><p class="sub">${esc(brand.name)} · v13</p></div>`;
   save('ss_brand2',brand);
 }
 function seg(el,items,cur,fn){
